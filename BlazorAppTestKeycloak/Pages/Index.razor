@@ -1,0 +1,38 @@
+﻿@page "/"
+@using Microsoft.AspNetCore.Components.Authorization
+@inject IJSRuntime JS
+
+<h3>Blazor + Keycloak (test)</h3>
+
+<AuthorizeView>
+    <Authorized>
+        <p>Autenticato come: <b>@context?.User?.Identity?.Name</b></p>
+        <button class="btn btn-danger" @onclick="Logout">Logout</button>
+
+        <h5 class="mt-3">Claims</h5>
+        <ul>
+            @foreach (var c in context!.User.Claims)
+            {
+                <li><code>@c.Type</code> = @c.Value</li>
+            }
+        </ul>
+    </Authorized>
+    <NotAuthorized>
+        <p>Utente non autenticato.</p>
+        <button class="btn btn-primary" @onclick="Login">Login</button>
+    </NotAuthorized>
+</AuthorizeView>
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState>? AuthStateTask { get; set; }
+    private AuthenticationState? context;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (AuthStateTask != null)
+            context = await AuthStateTask;
+    }
+
+    private Task Login() => JS.InvokeVoidAsync("window.location.replace", "/login").AsTask();
+    private Task Logout() => JS.InvokeVoidAsync("window.location.replace", "/logout").AsTask();
+}
